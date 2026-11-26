@@ -17,97 +17,102 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: Unterrichtswerkzeug, ruhig und klar
-   IDEA ein Planetariums-Pult: großer Raumblick, daneben zwei Fernrohr-Fenster
+   IDEA ein Planetariums-Pult: großer Raumblick mit Zeitleiste, daneben zwei Fernrohr-Fenster
    PICTURE 3D-Szene Erde–Mond mit Bahnen, Schattenkegeln und Knotenlinie; dazu Himmelsblick zur Sonne und zum Mond
    COLOUR Nachtblau als Grund in beiden Themes, Sonnengelb, Erdblau, Kupferrot für den Blutmond
    TYPE Lexend (gut lesbar für Schüler)
-   LAYOUT Laptop: Szene links, Status + Fernrohre rechts, Steuerpult darunter; Handy: Szene, Status, Fernrohre, Pult */
+   LAYOUT ab 960px eine Bildschirmhöhe: Szene + Zeitleiste links, Status + Fenster rechts; Einstellungen darunter. Schmal: gestapelt, Zeitleiste klebt unten */
 :root{color-scheme:dark;--bg:#0b1026;--panel:#131a3a;--panel2:#1a2350;--line:#2c3770;--ink:#eef1ff;--muted:#aab2dc;--sun:#ffc83d;--earth:#4da3ff;--red:#ff6b4a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1320px;margin:0 auto;padding:0 max(2.5vw,16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(2.5vw,16px,env(safe-area-inset-left,0px))}
-header{padding:max(22px,env(safe-area-inset-top,0px)) 0 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
-header p{margin:0;color:var(--muted);font-size:15px}
-.app{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.app{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+body{font:16px/1.45 Lexend,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1440px;margin:0 auto;padding:0 max(2vw,12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(2vw,12px,env(safe-area-inset-left,0px))}
+header{padding:max(10px,env(safe-area-inset-top,0px)) 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px}
+h1{font-size:clamp(22px,2.6vw,28px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:700}
+header p{margin:0;color:var(--muted);font-size:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.app>section.card{display:flex;flex-direction:column}
-.fig{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;flex:1;min-height:clamp(380px,60vh,640px);border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#17204a,#080b1d);touch-action:none;cursor:grab}
+.app{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.maincol,.side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.scene{overflow:hidden}
+.fig{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;height:clamp(300px,52svh,560px);border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#17204a,#080b1d);touch-action:none;cursor:grab}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.fig .date{position:absolute;left:16px;top:12px;pointer-events:none}
-.date b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.01em}
-.date span{color:var(--muted);font-size:14px}
-.mini{position:absolute;right:10px;top:10px;width:150px;height:170px;background:rgba(8,11,29,.75);border:1px solid var(--line);border-radius:12px}
+.fig .date{position:absolute;left:14px;top:10px;pointer-events:none}
+.date b{display:block;font-size:clamp(17px,2vw,22px);font-weight:600;letter-spacing:-.01em}
+.date span{color:var(--muted);font-size:13px}
+.mini{position:absolute;right:8px;top:8px;width:124px;height:140px;background:rgba(8,11,29,.75);border:1px solid var(--line);border-radius:12px}
 .mini canvas{position:absolute;inset:0;width:100%;height:100%}
-.hint{position:absolute;left:16px;bottom:10px;font-size:13px;color:var(--muted);pointer-events:none;max-width:60%}
-.side{display:grid;gap:16px;align-content:start}
-.status{padding:16px 18px}
-.status .badge{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--panel2);color:var(--muted);margin-bottom:6px}
-.status h2{margin:0 0 6px;font-size:24px;line-height:1.15;letter-spacing:-.01em}
-.status p{margin:4px 0;color:var(--ink);font-size:15px}
-.status .loc{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:15px}
-select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%;color-scheme:dark}
-.status .sub{color:var(--muted);font-size:14px}
-.skies{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:600px) and (max-width:959px){.skies{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.sky{padding:12px}
-.sky h3{margin:0 0 8px;font-size:15px;font-weight:600}
-.sky .win{position:relative;height:190px;border-radius:50%/50%;overflow:hidden;border:2px solid var(--line);max-width:360px;margin:0 auto;border-radius:12px}
-.sky canvas{position:absolute;inset:0;width:100%;height:100%}
-.sky p{margin:8px 0 0;font-size:14px;color:var(--muted);min-height:2.6em}
-.tl{margin-top:16px;padding:14px 16px 12px}
-.tlhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.tlhead .row{margin:0}
-.seg button{padding:8px 12px}
-.tlbar{position:relative;margin-top:6px}
-.tlbar::after{content:'';position:absolute;left:50%;top:8px;bottom:8px;width:2px;margin-left:-1px;background:rgba(238,241,255,.5);pointer-events:none}
-#rTime{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;margin:0;cursor:pointer;--trk:var(--panel2)}
+.hint{position:absolute;left:14px;bottom:8px;font-size:13px;color:var(--muted);pointer-events:none}
+.tl{padding:10px 12px 8px}
+.tlrow{display:flex;gap:12px;align-items:flex-start}
+.tlbar{flex:1;position:relative}
+.tlbar::after{content:'';position:absolute;left:50%;top:10px;height:24px;width:2px;margin-left:-1px;background:rgba(238,241,255,.5);pointer-events:none}
+#rTime{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;--trk:var(--panel2)}
 #rTime::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--trk);border:1px solid var(--line)}
 #rTime::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:var(--earth);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 #rTime::-moz-range-track{height:14px;border-radius:7px;background:var(--trk);border:1px solid var(--line)}
 #rTime::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--earth);border:3px solid #fff}
-.tlscale{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tlscale{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:-4px}
 .tlscale span{white-space:nowrap}
 .tlscale #tC{color:var(--ink);font-weight:600}
-.tlfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:8px}
-.legend{margin:0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.tlfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
+.seg{display:flex;gap:4px}
+.seg button,.tlfoot button{min-height:40px;padding:6px 11px;font-size:14px}
+.legend{margin:0 0 0 auto;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
 .legend .k{display:inline-block;width:14px;height:10px;border-radius:3px;margin-left:6px}
 .k.s{background:var(--sun)}.k.m{background:var(--red)}.k.h{background:#8a5a78}
-@media(max-width:959px){.tl{position:sticky;bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -8px 28px rgba(0,0,0,.5)}}
-@media(max-width:600px){.tl{padding:10px 12px 8px}.tlhead{flex-wrap:nowrap;overflow-x:auto;gap:8px}.tlhead .row{flex-wrap:nowrap}.tlhead>*,.tlhead .row>*{flex:none}.tlfoot{display:none}}
-.pult{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin:16px 0}
+.status{padding:12px 14px}
+.status h2{margin:0 0 4px;font-size:20px;line-height:1.2;letter-spacing:-.01em;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.status .badge{font-size:12px;font-weight:400;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--muted);letter-spacing:0}
+.status p{margin:3px 0;font-size:14px}
+.status .sub{color:var(--muted);font-size:13px}
+.status .loc{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:14px}
+.skies{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px) and (max-width:959px){.skies{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sky{padding:10px;display:flex;flex-direction:column}
+.sky h3{margin:0 0 6px;font-size:14px;font-weight:600}
+.sky .win{position:relative;height:150px;overflow:hidden;border:2px solid var(--line);border-radius:10px}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.sky p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.35;min-height:2.7em}
+@media(min-width:960px){
+.app{grid-template-columns:minmax(0,1fr) clamp(300px,28vw,380px);height:max(520px,calc(100svh - 60px - env(safe-area-inset-top,0px)))}
+.scene{flex:1;display:flex;min-height:0}
+.fig{flex:1;height:auto;min-height:280px}
+.skies{flex:1;display:flex;flex-direction:column;min-height:0}
+.sky{flex:1;min-height:0}
+.sky .win{flex:1;height:auto;min-height:100px}
+}
+@media(max-width:959px){.maincol{display:contents}.tl{position:sticky;top:max(6px,env(safe-area-inset-top,0px));z-index:5;box-shadow:0 8px 28px rgba(0,0,0,.5)}}
+@media(max-width:600px){.tlfoot{flex-wrap:nowrap;overflow-x:auto}.tlfoot>*{flex:none}.legend{display:none}.mini{width:104px;height:118px}.hint{display:none}.play{min-width:84px}}
+.pult{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:12px 0}
 @media(min-width:800px){.pult{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}}
 .grp{padding:14px 16px}
 .grp h3{margin:0 0 10px;font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
 button:hover{border-color:var(--earth)}
-button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 button.on{background:var(--sun);color:#1a1400;border-color:var(--sun);font-weight:600}
-button.play{background:var(--earth);color:#04122a;border-color:var(--earth);font-weight:600;min-width:110px}
+button.play{background:var(--earth);color:#04122a;border-color:var(--earth);font-weight:600;min-width:104px}
 label{font-size:15px;color:var(--ink)}
 .lbl{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);margin-bottom:2px}
 .lbl b{color:var(--ink);font-weight:600;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--sun);height:32px}
-input[type=datetime-local]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;color-scheme:dark}
-.chk{display:flex;gap:10px;align-items:center;min-height:36px}
+input[type=datetime-local],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;color-scheme:dark}
+select{width:100%}
+.chk{display:flex;gap:8px;align-items:center;min-height:36px}
 .chk input{width:20px;height:20px;accent-color:var(--sun)}
 .log{list-style:none;margin:0;padding:0;font-size:14px;max-height:220px;overflow:auto}
 .log li{padding:6px 0;border-top:1px solid var(--line);color:var(--muted)}
 .log li b{color:var(--ink);font-weight:600}
 .log li.sofi b{color:var(--sun)}
 .log li.mofi b{color:var(--red)}
-.notes{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-bottom:32px}
+.notes{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-bottom:28px}
 @media(min-width:800px){.notes{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
 .notes .card{padding:16px 20px}
 .notes h3{margin:0 0 8px;font-size:18px}
 .notes ol,.notes ul{margin:0;padding-left:1.2em}
 .notes li{margin:6px 0}
 .notes .small{font-size:14px;color:var(--muted)}
-@media(max-width:600px){.mini{width:118px;height:136px}.hint{display:none}.sky .win{height:170px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -118,19 +123,39 @@ input[type=datetime-local]{font:inherit;font-size:16px;color:var(--ink);backgrou
 </header>
 
 <div class="app">
-  <section class="card" aria-label="Blick ins All">
-    <div class="fig" id="fig">
-      <canvas id="space" aria-label="3D-Ansicht von Erde, Mond und Sonne"></canvas>
-      <div class="date"><b id="dDate">–</b><span id="dTime">–</span></div>
-      <div class="mini"><canvas id="mini" aria-label="Draufsicht: Erde auf ihrer Bahn um die Sonne"></canvas></div>
-      <div class="hint" id="hint">Ziehen zum Drehen der Ansicht</div>
-    </div>
-  </section>
+  <div class="maincol">
+    <section class="card tl" aria-label="Zeitschiene">
+      <div class="tlrow">
+        <button class="play" id="bPlay">▶ Start</button>
+        <div class="tlbar">
+          <input type="range" id="rTime" min="-1000" max="1000" step="1" value="0" aria-label="Zeitschiene">
+          <div class="tlscale"><span id="tL">–</span><span id="tC">–</span><span id="tR">–</span></div>
+        </div>
+      </div>
+      <div class="tlfoot">
+        <div class="seg" id="wins" role="group" aria-label="Länge des Abschnitts"></div>
+        <label class="chk"><input type="checkbox" id="cLoop" checked> Schleife</label>
+        <div class="seg">
+          <button id="bBack" aria-label="Schritt zurück">◀</button>
+          <button id="bMid">Mitte</button>
+          <button id="bFwd" aria-label="Schritt vor">▶</button>
+        </div>
+        <p class="legend"><i class="k s"></i>Sonnenfinsternis <i class="k m"></i>Mondfinsternis <i class="k h"></i>Halbschatten</p>
+      </div>
+    </section>
+    <section class="card scene" aria-label="Blick ins All">
+      <div class="fig" id="fig">
+        <canvas id="space" aria-label="3D-Ansicht von Erde, Mond und Sonne"></canvas>
+        <div class="date"><b id="dDate">–</b><span id="dTime">–</span></div>
+        <div class="mini"><canvas id="mini" aria-label="Draufsicht: Erde auf ihrer Bahn um die Sonne"></canvas></div>
+        <div class="hint" id="hint">Ziehen zum Drehen der Ansicht</div>
+      </div>
+    </section>
+  </div>
 
   <aside class="side">
     <div class="card status" aria-live="polite">
-      <span class="badge" id="sBadge">Jetzt</span>
-      <h2 id="sTitle">–</h2>
+      <h2><span class="badge" id="sBadge">Jetzt</span><span id="sTitle">–</span></h2>
       <p id="sText">–</p>
       <p class="sub" id="sSub">–</p>
       <p class="loc" id="sLoc">–</p>
@@ -149,24 +174,6 @@ input[type=datetime-local]{font:inherit;font-size:16px;color:var(--ink);backgrou
     </div>
   </aside>
 </div>
-
-<section class="card tl" aria-label="Zeitschiene">
-  <div class="tlhead">
-    <button class="play" id="bPlay">▶ Start</button>
-    <div class="row seg" id="wins" role="group" aria-label="Länge des Abschnitts"></div>
-    <label class="chk"><input type="checkbox" id="cLoop" checked> Abschnitt in Schleife abspielen</label>
-  </div>
-  <div class="tlbar"><input type="range" id="rTime" min="-1000" max="1000" step="1" value="0" aria-label="Zeitschiene"></div>
-  <div class="tlscale"><span id="tL">–</span><span id="tC">–</span><span id="tR">–</span></div>
-  <div class="tlfoot">
-    <div class="row" style="margin:0">
-      <button id="bBack">◀ Schritt</button>
-      <button id="bMid">Zur Mitte</button>
-      <button id="bFwd">Schritt ▶</button>
-    </div>
-    <p class="legend"><i class="k s"></i>Sonnenfinsternis <i class="k m"></i>Mondfinsternis <i class="k h"></i>Halbschatten</p>
-  </div>
-</section>
 
 <div class="pult">
   <section class="card grp" aria-label="Zeit">
@@ -383,6 +390,12 @@ function drawSpace(e, cl, T) {
   const items = [];
   // Sonne
   const sp = P([s[0] * 1.7 * D, s[1] * 1.7 * D, 0]);
+  { // Sonne möglichst ganz im Bild: auf derselben Richtung näher heranholen, aber immer außerhalb der Mondbahn
+    const rr = D * 0.2 + 6, dx = sp.x - O.x, dy = sp.y - O.y, L0 = Math.hypot(dx, dy);
+    if (L0 > 1) { const ux = dx / L0, uy = dy / L0; let t = L0;
+      if (ux > 0) t = Math.min(t, (W - rr - O.x) / ux); if (ux < 0) t = Math.min(t, (rr - O.x) / ux);
+      if (uy > 0) t = Math.min(t, (H - rr - O.y) / uy); if (uy < 0) t = Math.min(t, (rr + 40 - O.y) / uy);
+      t = Math.max(t, D * 1.3); sp.x = O.x + ux * t; sp.y = O.y + uy * t; } }
   items.push({ d: sp.d, f: () => {
     const g = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, D * 0.5); g.addColorStop(0, 'rgba(255,214,90,.55)'); g.addColorStop(1, 'rgba(255,200,61,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sp.x, sp.y, D * 0.5, 0, 7); ctx.fill();

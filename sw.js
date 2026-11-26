@@ -1,6 +1,6 @@
 // Offline-Unterstützung für den Finsternis-Simulator.
 // Nach einer Änderung an der App die Versionsnummer erhöhen, damit Geräte die neue Fassung laden.
-const CACHE = 'finsternis-v5';
+const CACHE = 'finsternis-v7';
 const ASSETS = [
   './',
   'index.html',
