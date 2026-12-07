@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Schüler erforschen Schritt für Schritt, wie Mond- und Sonnenfinsternisse entstehen">
+<meta name="description" content="Interaktive Simulation zur Entstehung von Sonnen- und Mondfinsternissen">
 <meta name="theme-color" content="#0b1026">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -11,41 +11,42 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Forscher">
-<title>Finsternis-Forscher</title>
+<meta name="apple-mobile-web-app-title" content="Finsternis">
+<title>Finsternis-Simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: Lernwerkzeug für Klasse 7/8, ermutigend und klar
-   IDEA ein Forscherheft neben dem Planetariums-Pult: links die Simulation, rechts Station für Station die Aufträge
-   PICTURE 3D-Szene Erde–Mond–Sonne mit Zeitleiste, darunter zwei kleine Himmelsfenster
-   COLOUR Nachtblau als Grund, Sonnengelb für Aktionen, Erdblau, Grün für geschafft, Kupferrot für Mondfinsternis
-   TYPE Lexend
-   LAYOUT ab 1000px: Simulation links, Forscherheft rechts, eine Bildschirmhöhe; schmal: Zeitleiste klebt oben, dann Szene, Steuerung, Aufträge, Fenster */
-:root{color-scheme:dark;--bg:#0b1026;--panel:#131a3a;--panel2:#1a2350;--line:#2c3770;--ink:#eef1ff;--muted:#aab2dc;--sun:#ffc83d;--earth:#4da3ff;--red:#ff6b4a;--green:#5fd38d}
+/* VOICE everyday: Unterrichtswerkzeug, ruhig und klar
+   IDEA ein Planetariums-Pult: großer Raumblick mit Zeitleiste, daneben zwei Fernrohr-Fenster
+   PICTURE 3D-Szene Erde–Mond mit Bahnen, Schattenkegeln und Knotenlinie; dazu Himmelsblick zur Sonne und zum Mond
+   COLOUR Nachtblau als Grund in beiden Themes, Sonnengelb, Erdblau, Kupferrot für den Blutmond
+   TYPE Lexend (gut lesbar für Schüler)
+   LAYOUT ab 960px eine Bildschirmhöhe: Szene + Zeitleiste links, Status + Fenster rechts; Einstellungen darunter. Schmal: gestapelt, Zeitleiste klebt unten */
+:root{color-scheme:dark;--bg:#0b1026;--panel:#131a3a;--panel2:#1a2350;--line:#2c3770;--ink:#eef1ff;--muted:#aab2dc;--sun:#ffc83d;--earth:#4da3ff;--red:#ff6b4a}
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.45 Lexend,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1500px;margin:0 auto;padding:0 max(1.6vw,12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(1.6vw,12px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1440px;margin:0 auto;padding:0 max(2vw,12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(2vw,12px,env(safe-area-inset-left,0px))}
 header{padding:max(10px,env(safe-area-inset-top,0px)) 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px}
 h1{font-size:clamp(22px,2.6vw,28px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:700}
 header p{margin:0;color:var(--muted);font-size:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.app{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"tl" "scene" "ctrl" "skies" "panel";margin-bottom:16px}
-.tl{grid-area:tl}.scene{grid-area:scene;overflow:hidden}.ctrl{grid-area:ctrl}.panel{grid-area:panel}.skies{grid-area:skies}
-.fig{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;height:clamp(240px,36svh,480px);border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#17204a,#080b1d);touch-action:none;cursor:grab}
+.app{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.maincol,.side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.scene{overflow:hidden}
+.fig{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;height:clamp(300px,52svh,560px);border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#17204a,#080b1d);touch-action:none;cursor:grab}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .fig .date{position:absolute;left:14px;top:10px;pointer-events:none}
-.date b{display:block;font-size:clamp(17px,2vw,21px);font-weight:600}
+.date b{display:block;font-size:clamp(17px,2vw,22px);font-weight:600;letter-spacing:-.01em}
 .date span{color:var(--muted);font-size:13px}
-.mini{position:absolute;right:8px;top:8px;width:118px;height:134px;background:rgba(8,11,29,.75);border:1px solid var(--line);border-radius:12px}
+.mini{position:absolute;right:8px;top:8px;width:124px;height:140px;background:rgba(8,11,29,.75);border:1px solid var(--line);border-radius:12px}
 .mini canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:14px;bottom:8px;font-size:13px;color:var(--muted);pointer-events:none}
 .tl{padding:10px 12px 8px}
 .tlrow{display:flex;gap:12px;align-items:flex-start}
 .tlbar{flex:1;position:relative}
 .tlbar::after{content:'';position:absolute;left:50%;top:10px;height:24px;width:2px;margin-left:-1px;background:rgba(238,241,255,.5);pointer-events:none}
-#rTime{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;--trk:#1a2350}
+#rTime{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;--trk:var(--panel2)}
 #rTime::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--trk);border:1px solid var(--line)}
 #rTime::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:var(--earth);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 #rTime::-moz-range-track{height:14px;border-radius:7px;background:var(--trk);border:1px solid var(--line)}
@@ -53,191 +54,194 @@ header p{margin:0;color:var(--muted);font-size:14px}
 .tlscale{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:-4px}
 .tlscale span{white-space:nowrap}
 .tlscale #tC{color:var(--ink);font-weight:600}
-.tlfoot,.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.tlfoot{margin-top:6px}
-.ctrl{padding:8px 10px}
-.seg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.seg .lab{font-size:13px;color:var(--muted);margin-right:2px}
-.tlfoot button,.ctrl button{min-height:40px;padding:6px 11px;font-size:14px}
+.tlfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
+.seg{display:flex;gap:4px}
+.seg button,.tlfoot button{min-height:40px;padding:6px 11px;font-size:14px}
 .legend{margin:0 0 0 auto;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
 .legend .k{display:inline-block;width:14px;height:10px;border-radius:3px;margin-left:6px}
 .k.s{background:var(--sun)}.k.m{background:var(--red)}.k.h{background:#8a5a78}
-.lock{font-size:12px;color:var(--muted)}
-.skies{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.skies.one{grid-template-columns:minmax(0,1fr)}
-.skies.one .sky .win{max-width:560px;width:100%;height:clamp(140px,22svh,230px)!important}
-.sky{padding:8px 10px;display:flex;flex-direction:column}
+.status{padding:12px 14px}
+.status h2{margin:0 0 4px;font-size:20px;line-height:1.2;letter-spacing:-.01em;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.status .badge{font-size:12px;font-weight:400;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--muted);letter-spacing:0}
+.status p{margin:3px 0;font-size:14px}
+.status .sub{color:var(--muted);font-size:13px}
+.status .loc{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:14px}
+.skies{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px) and (max-width:959px){.skies{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sky{padding:10px;display:flex;flex-direction:column}
 .sky h3{margin:0 0 6px;font-size:14px;font-weight:600}
 .sky .win{position:relative;height:150px;overflow:hidden;border:2px solid var(--line);border-radius:10px}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%}
-.sky p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.35;min-height:1.4em}
-.panel{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.who{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
-.who input{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:4px 10px}
-.dots{display:flex;flex-wrap:wrap;gap:6px}
-.dot{width:36px;min-height:36px;padding:0;border-radius:50%;font-size:14px;font-weight:600}
-.dot.done{background:rgba(95,211,141,.18);border-color:var(--green);color:var(--green)}
-.dot.cur{background:var(--sun);border-color:var(--sun);color:#1a1400}
-.dot:disabled{opacity:.4;cursor:default}
-.shead small{display:block;color:var(--muted);font-size:13px}
-.shead h2{margin:2px 0 4px;font-size:22px;line-height:1.15;letter-spacing:-.01em}
-.shead p{margin:0;font-size:15px;color:var(--ink)}
-#station{display:flex;flex-direction:column;gap:10px}
-.task{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
-.task p{margin:0 0 6px;font-size:15px}
-.task.ok{border-color:rgba(95,211,141,.6)}
-.task .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600}
-.task.ok .num{background:var(--green);border-color:var(--green);color:#06210f}
-.task.info{background:rgba(255,200,61,.1);border-color:rgba(255,200,61,.45)}
-.task.info p{margin:0}
-.task .state{font-size:13px;color:var(--muted);margin:0}
-.task.ok .state{color:var(--green);font-weight:600}
-.task .cnt{font-size:14px;color:var(--sun);margin:0 0 4px}
-.opts{display:flex;flex-direction:column;gap:6px}
-.opt{text-align:left;min-height:40px;font-size:14px;padding:8px 12px}
-.opt.right{background:rgba(95,211,141,.2);border-color:var(--green)}
-.opt.wrong{background:rgba(255,107,74,.15);border-color:var(--red)}
-.fb{font-size:14px;color:var(--muted);margin:6px 0 0!important;min-height:0}
-.task.ok .fb{color:var(--green)}
-.task .row{display:flex;gap:8px;align-items:center}
-.task input[type=number]{width:110px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:4px 10px}
-.task textarea{width:100%;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
-.words{display:flex;flex-wrap:wrap;gap:4px}
-.w{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
-.w.hit{border-color:var(--green);color:var(--green);background:rgba(95,211,141,.12)}
-.nav{display:flex;gap:8px;align-items:center;margin-top:2px}
-.nav .grow{flex:1}
-#doneMsg{font-size:14px;color:var(--green);margin:0}
+.sky p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.35;min-height:2.7em}
+@media(min-width:960px){
+.app{grid-template-columns:minmax(0,1fr) clamp(300px,28vw,380px);height:max(520px,calc(100svh - 60px - env(safe-area-inset-top,0px)))}
+.scene{flex:1;display:flex;min-height:0}
+.fig{flex:1;height:auto;min-height:280px}
+.skies{flex:1;display:flex;flex-direction:column;min-height:0}
+.sky{flex:1;min-height:0}
+.sky .win{flex:1;height:auto;min-height:100px}
+}
+@media(max-width:959px){.maincol{display:contents}.tl{position:sticky;top:max(6px,env(safe-area-inset-top,0px));z-index:5;box-shadow:0 8px 28px rgba(0,0,0,.5)}}
+@media(max-width:600px){.tlfoot{flex-wrap:nowrap;overflow-x:auto}.tlfoot>*{flex:none}.legend{display:none}.mini{width:104px;height:118px}.hint{display:none}.play{min-width:84px}}
+.pult{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:12px 0}
+@media(min-width:800px){.pult{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}}
+.grp{padding:14px 16px}
+.grp h3{margin:0 0 10px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
-button:hover:not(:disabled){border-color:var(--earth)}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+button:hover{border-color:var(--earth)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 button.on{background:var(--sun);color:#1a1400;border-color:var(--sun);font-weight:600}
 button.play{background:var(--earth);color:#04122a;border-color:var(--earth);font-weight:600;min-width:104px}
-button.primary{background:var(--sun);color:#1a1400;border-color:var(--sun);font-weight:600}
-select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:4px 8px;color-scheme:dark;max-width:220px}
-select:disabled{opacity:.5}
-.chk{display:flex;gap:8px;align-items:center;min-height:36px;font-size:14px}
+label{font-size:15px;color:var(--ink)}
+.lbl{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);margin-bottom:2px}
+.lbl b{color:var(--ink);font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--sun);height:32px}
+input[type=datetime-local],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;color-scheme:dark}
+select{width:100%}
+.chk{display:flex;gap:8px;align-items:center;min-height:36px}
 .chk input{width:20px;height:20px;accent-color:var(--sun)}
-.summary{margin:0 0 24px;padding:18px 20px}
-.summary h2{margin:0 0 4px;font-size:24px}
-.summary h3{margin:14px 0 4px;font-size:16px}
-.summary p,.summary li{font-size:15px}
-.summary .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#sumMsg{color:var(--green);font-size:14px}
-.confirm{margin-top:8px;padding:10px 12px;border:1px solid var(--red);border-radius:12px;font-size:14px}
-.teacher{margin:0 0 28px;padding:14px 18px;font-size:14px;color:var(--muted)}
-.teacher summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px}
-.teacher ol{padding-left:1.2em}
-@media(min-width:1000px){
-.app{grid-template-columns:minmax(0,1fr) clamp(360px,30vw,440px);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"tl panel" "scene panel" "ctrl panel" "skies panel";height:max(640px,calc(100svh - 56px))}
-.scene{display:flex;min-height:0}.fig{flex:1;height:auto;min-height:240px}
-.panel{overflow:auto;min-height:0}
-.sky .win{height:clamp(90px,13svh,150px)}
-}
-@media(max-width:999px){.tl{position:sticky;top:max(6px,env(safe-area-inset-top,0px));z-index:5;box-shadow:0 8px 28px rgba(0,0,0,.5)}}
-@media(max-width:600px){.tlfoot{flex-wrap:nowrap;overflow-x:auto}.tlfoot>*{flex:none}.legend{display:none}.mini{width:100px;height:116px}.skies{grid-template-columns:minmax(0,1fr)}.play{min-width:84px}}
-@media print{.app,header,.teacher{display:none!important}.summary{display:block!important;background:#fff;color:#000;border:0}.summary .row{display:none}body{background:#fff}}
+.log{list-style:none;margin:0;padding:0;font-size:14px;max-height:220px;overflow:auto}
+.log li{padding:6px 0;border-top:1px solid var(--line);color:var(--muted)}
+.log li b{color:var(--ink);font-weight:600}
+.log li.sofi b{color:var(--sun)}
+.log li.mofi b{color:var(--red)}
+.notes{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-bottom:28px}
+@media(min-width:800px){.notes{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.notes .card{padding:16px 20px}
+.notes h3{margin:0 0 8px;font-size:18px}
+.notes ol,.notes ul{margin:0;padding-left:1.2em}
+.notes li{margin:6px 0}
+.notes .small{font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Finsternis-Forscher</h1>
-  <p>Finde Schritt für Schritt selbst heraus, wie Mond- und Sonnenfinsternisse entstehen.</p>
+  <h1>Finsternis-Simulator</h1>
+  <p>Sonne, Erde und Mond – Bewegung nach echten Bahndaten, Größen und Abstände nicht maßstabsgetreu</p>
 </header>
 
 <div class="app">
-  <section class="card tl" aria-label="Zeitleiste">
-    <div class="tlrow">
-      <button class="play" id="bPlay">▶ Start</button>
-      <div class="tlbar">
-        <input type="range" id="rTime" min="-1000" max="1000" step="1" value="0" aria-label="Zeitleiste">
-        <div class="tlscale"><span id="tL">–</span><span id="tC">–</span><span id="tR">–</span></div>
+  <div class="maincol">
+    <section class="card tl" aria-label="Zeitschiene">
+      <div class="tlrow">
+        <button class="play" id="bPlay">▶ Start</button>
+        <div class="tlbar">
+          <input type="range" id="rTime" min="-1000" max="1000" step="1" value="0" aria-label="Zeitschiene">
+          <div class="tlscale"><span id="tL">–</span><span id="tC">–</span><span id="tR">–</span></div>
+        </div>
       </div>
-    </div>
-    <div class="tlfoot">
-      <div class="seg" id="wins" role="group" aria-label="Länge des Abschnitts"></div>
-      <label class="chk"><input type="checkbox" id="cLoop" checked> Schleife</label>
-      <div class="seg">
-        <button id="bBack" aria-label="Schritt zurück">◀</button>
-        <button id="bMid">Mitte</button>
-        <button id="bFwd" aria-label="Schritt vor">▶</button>
+      <div class="tlfoot">
+        <div class="seg" id="wins" role="group" aria-label="Länge des Abschnitts"></div>
+        <label class="chk"><input type="checkbox" id="cLoop" checked> Schleife</label>
+        <div class="seg">
+          <button id="bBack" aria-label="Schritt zurück">◀</button>
+          <button id="bMid">Mitte</button>
+          <button id="bFwd" aria-label="Schritt vor">▶</button>
+        </div>
+        <p class="legend"><i class="k s"></i>Sonnenfinsternis <i class="k m"></i>Mondfinsternis <i class="k h"></i>Halbschatten</p>
       </div>
-      <p class="legend" id="legend" hidden><i class="k s"></i>Sonnenfinsternis <i class="k m"></i>Mondfinsternis <i class="k h"></i>Halbschatten</p>
-    </div>
-  </section>
-
-  <section class="card scene" aria-label="Blick ins All">
-    <div class="fig" id="fig">
-      <canvas id="space" aria-label="Raumbild von Sonne, Erde und Mond"></canvas>
-      <div class="date"><b id="dDate">–</b><span id="dTime">–</span></div>
-      <div class="mini" id="miniBox"><canvas id="mini" aria-label="Draufsicht: Erde auf ihrer Bahn um die Sonne"></canvas></div>
-    </div>
-  </section>
-
-  <section class="card ctrl" id="ctrl" aria-label="Steuerung">
-    <div class="seg" id="gJump"><button id="bNew">Neumond →</button><button id="bFull">Vollmond →</button><button id="bEcl">Nächste Finsternis →</button></div>
-    <div class="seg" id="gView"><span class="lab">Ansicht</span><button id="vTilt" class="on">Schräg</button><button id="vTop">Oben</button><button id="vSide">Seite</button></div>
-    <label class="chk" id="gShadow"><input type="checkbox" id="cShadow"> Schatten</label>
-    <div class="seg" id="gTilt"><span class="lab">Mondbahn</span><button id="bFlat">Ebene</button><button id="bReal" class="on">Gekippt</button></div>
-    <div class="seg" id="gPlace"><span class="lab">Ort</span><select id="sPlace" aria-label="Beobachtungsort"></select></div>
-  </section>
-
-  <aside class="card panel" id="panel" aria-label="Forscherheft">
-    <label class="who">Dein Name <input id="sName" autocomplete="off" placeholder="Vorname"></label>
-    <div class="dots" id="dots"></div>
-    <div class="shead"><small id="sNum">Station 1</small><h2 id="sHead">–</h2><p id="sIntro">–</p></div>
-    <div id="station" aria-live="polite"></div>
-    <p id="doneMsg" hidden>✓ Station geschafft!</p>
-    <div class="nav"><button id="bPrev">◀ Zurück</button><span class="grow"></span><button id="bNext" class="primary" disabled>Weiter ▶</button></div>
-  </aside>
-
-  <div class="skies" id="skies">
-    <div class="card sky" id="skyS">
-      <h3 id="hSun">Blick zur Sonne</h3>
-      <div class="win"><canvas id="skySun" aria-label="Himmel in Richtung Sonne"></canvas></div>
-      <p id="cSun">–</p>
-    </div>
-    <div class="card sky" id="skyM">
-      <h3 id="hMoon">Blick zum Mond</h3>
-      <div class="win"><canvas id="skyMoon" aria-label="Himmel in Richtung Mond"></canvas></div>
-      <p id="cMoon">–</p>
-    </div>
+    </section>
+    <section class="card scene" aria-label="Blick ins All">
+      <div class="fig" id="fig">
+        <canvas id="space" aria-label="3D-Ansicht von Erde, Mond und Sonne"></canvas>
+        <div class="date"><b id="dDate">–</b><span id="dTime">–</span></div>
+        <div class="mini"><canvas id="mini" aria-label="Draufsicht: Erde auf ihrer Bahn um die Sonne"></canvas></div>
+        <div class="hint" id="hint">Ziehen zum Drehen der Ansicht</div>
+      </div>
+    </section>
   </div>
+
+  <aside class="side">
+    <div class="card status" aria-live="polite">
+      <h2><span class="badge" id="sBadge">Jetzt</span><span id="sTitle">–</span></h2>
+      <p id="sText">–</p>
+      <p class="sub" id="sSub">–</p>
+      <p class="loc" id="sLoc">–</p>
+    </div>
+    <div class="skies">
+      <div class="card sky">
+        <h3 id="hSun">Blick von der Erde zur Sonne</h3>
+        <div class="win"><canvas id="skySun" aria-label="Himmel in Richtung Sonne"></canvas></div>
+        <p id="cSun">–</p>
+      </div>
+      <div class="card sky">
+        <h3 id="hMoon">Blick von der Erde zum Mond</h3>
+        <div class="win"><canvas id="skyMoon" aria-label="Himmel in Richtung Mond"></canvas></div>
+        <p id="cMoon">–</p>
+      </div>
+    </div>
+  </aside>
 </div>
 
-<section class="card summary" id="summary" hidden>
-  <h2>Mein Forscherheft</h2>
-  <p id="sumName"></p>
-  <div id="sumBody"></div>
-  <div class="row">
-    <button id="bCopy" class="primary">Text kopieren</button>
-    <button id="bSaveTxt">Als Datei speichern</button>
-    <button id="bPrint">Drucken</button>
-    <button id="bCloseSum">Schließen</button>
+<div class="pult">
+  <section class="card grp" aria-label="Zeit">
+    <h3>Zeit</h3>
+    <div class="row">
+      <button id="bNew">Neumond →</button>
+      <button id="bFull">Vollmond →</button>
+      <button id="bEcl">Nächste Finsternis →</button>
+    </div>
+    <div class="lbl"><span>Geschwindigkeit</span><b id="vSpeed">–</b></div>
+    <input type="range" id="rSpeed" min="0" max="1000" value="560" aria-label="Geschwindigkeit">
+    <div class="row" style="margin-top:8px">
+      <input type="datetime-local" id="iDate" aria-label="Datum und Uhrzeit">
+      <button id="bGo">Gehe zu</button>
+      <button id="bNow">Heute</button>
+    </div>
+    <div class="lbl" style="margin-top:6px"><span>Logbuch: Neumonde und Vollmonde</span></div>
+    <ul class="log" id="log"><li>Lass die Zeit laufen oder springe zum nächsten Neu- oder Vollmond.</li></ul>
+  </section>
+
+  <section class="card grp" aria-label="Mondbahn">
+    <h3>Mondbahn</h3>
+    <div class="row">
+      <button id="bFlat">In einer Ebene (0°)</button>
+      <button id="bReal" class="on">Real gekippt (5,1°)</button>
+    </div>
+    <div class="lbl"><span>Neigung der Mondbahn gegen die Erdbahn</span><b id="vInc">5,1°</b></div>
+    <input type="range" id="rInc" min="0" max="5.145" step="0.005" value="5.145" aria-label="Neigung der Mondbahn">
+    <label class="chk"><input type="checkbox" id="cExag" checked> Neigung im Raumbild 6-fach überhöhen</label>
+    <label class="chk"><input type="checkbox" id="cShadow" checked> Schattenkegel zeigen</label>
+    <label class="chk"><input type="checkbox" id="cSkyShadow" checked> Erdschatten am Himmel einzeichnen</label>
+  </section>
+
+  <section class="card grp" aria-label="Ansicht und Beispiele">
+    <h3>Ansicht</h3>
+    <div class="row">
+      <button id="vTilt" class="on">Schräg</button>
+      <button id="vTop">Von oben</button>
+      <button id="vSide">Von der Seite</button>
+    </div>
+    <label class="lbl" for="sPlace" style="margin-top:4px"><span>Beobachtungsort für den Blick von der Erde</span></label>
+    <select id="sPlace"></select>
+    <h3 style="margin-top:14px">Echte Finsternisse</h3>
+    <div class="row" id="examples"></div>
+  </section>
+</div>
+
+<div class="notes">
+  <div class="card">
+    <h3>Ideen für den Unterricht</h3>
+    <ol>
+      <li>Wähle <b>In einer Ebene</b> und klicke mehrmals auf <b>Neumond →</b> und <b>Vollmond →</b>. Was passiert jedes Mal?</li>
+      <li>Wähle <b>Real gekippt</b> und wiederhole das. Lies im Logbuch ab, wie weit der Mond nördlich oder südlich vorbeizieht.</li>
+      <li>Wähle <b>Von der Seite</b>: Jetzt siehst du die gekippte Mondbahn. Wo kreuzt sie die Erdbahnebene (Knoten)?</li>
+      <li>Lass die Zeit schnell laufen und beobachte die kleine Karte: Finsternisse gibt es nur, wenn die Knotenlinie zur Sonne zeigt (Finsternis-Saison).</li>
+      <li>Vergleiche die Sonnenfinsternis vom 12.08.2026 von Backnang und von Mallorca aus. Warum war sie bei uns nur teilweise zu sehen?</li>
+      <li>Springe zur Mondfinsternis am 03.03.2026. Warum konnte man sie in Deutschland nicht sehen?</li>
+    </ol>
   </div>
-  <p id="sumMsg"></p>
-</section>
-
-<details class="card teacher">
-  <summary>Für die Lehrkraft</summary>
-  <p><b>Ziel:</b> Die Schüler erklären am Ende selbst, wie Mond- und Sonnenfinsternisse entstehen und warum es sie nicht jeden Monat gibt.</p>
-  <ol>
-    <li>Licht und Schatten</li><li>Der Mond im Schatten (Mondfinsternis)</li><li>Der Blutmond, Kern- und Halbschatten</li><li>Der Mond vor der Sonne (Sonnenfinsternis)</li><li>Total oder nur teilweise? (12.08.2026, Backnang und Mallorca)</li><li>Ein Rätsel: zu viele Finsternisse im Modell</li><li>Die gekippte Mondbahn</li><li>Wann klappt es doch? (Knoten)</li><li>Erkläre selbst!</li>
-  </ol>
-  <p>Die Stationen 1–4 und 6 nutzen bewusst ein vereinfachtes Modell mit ungekippter Mondbahn. Die App prüft Handlungsaufträge und Auswahlfragen selbst; Texte werden nicht bewertet, nur auf Mindestlänge geprüft. Der Fortschritt bleibt auf dem Gerät gespeichert. Am Ende können die Schüler ihr Forscherheft kopieren, speichern oder drucken.</p>
-  <button id="bReset">Fortschritt auf diesem Gerät löschen</button>
-  <div class="confirm" id="confirm" hidden>Alle Antworten auf diesem Gerät werden gelöscht. Wirklich neu beginnen? <button id="bResetYes">Ja, löschen</button> <button id="bResetNo">Abbrechen</button></div>
-</details>
-
-<div hidden>
-  <span id="sBadge"></span><span id="sTitle"></span><span id="sText"></span><span id="sSub"></span><span id="sLoc"></span>
-  <input type="range" id="rSpeed" min="0" max="1000" value="560"><b id="vSpeed"></b>
-  <input type="datetime-local" id="iDate"><button id="bGo"></button><button id="bNow"></button>
-  <div id="examples"></div><ul id="log"></ul>
-  <input type="checkbox" id="cExag" checked><input type="checkbox" id="cSkyShadow" checked>
-  <b id="vInc"></b><input type="range" id="rInc" min="0" max="5.145" step="0.005" value="5.145">
+  <div class="card">
+    <h3>Gut zu wissen</h3>
+    <ul class="small">
+      <li>Größen und Abstände sind nicht maßstabsgetreu. Die Bahnneigung wird im Raumbild 6-fach überhöht, damit man sie sieht.</li>
+      <li>Ob eine Finsternis stattfindet, wird mit echten Werten berechnet (Bahnneigung, Mondentfernung, Schattengrößen). Zeiten stimmen auf wenige Minuten.</li>
+      <li>Die Fenster „Blick von …“ zeigen den Himmel vom gewählten Ort aus, mit Tag, Nacht und Horizont. Mit „Ort der stärksten Finsternis“ sieht man jede Finsternis voll.</li>
+      <li>Niemals ohne geprüfte Sonnenfinsternisbrille in die Sonne schauen!</li>
+    </ul>
+  </div>
 </div>
 </div>
 <script>
@@ -659,7 +663,6 @@ function logEvent(ms, isNew) {
   st.log.unshift({ t, cls: cl.kind, html: `${dShort(t)} · ${isNew ? 'Neumond' : 'Vollmond'}: ` + (cl.kind === 'none' ? `keine Finsternis (${missText(e, isNew)})` : `<b>${TITLES[cl.kind][cl.type]}</b>`) });
   st.log.length = Math.min(st.log.length, 40);
   $('log').innerHTML = st.log.map(l => `<li class="${l.cls}">${l.html}</li>`).join('');
-  if (st.onSyzygy) st.onSyzygy(t, isNew, cl);
   return t;
 }
 
@@ -670,7 +673,6 @@ function render() {
   const T = st.place >= 0 ? topo(e) : null;
   drawSpace(e, cl, T); drawMini(e); drawSkySun(e, T); drawSkyMoon(e, cl, T); updateStatus(e, cl); $('sLoc').textContent = placeLine(e, cl, T);
   const nm = st.place >= 0 ? PLACES[st.place][0] : 'der Erde'; $('hSun').textContent = `Blick von ${nm} zur Sonne`; $('hMoon').textContent = `Blick von ${nm} zum Mond`;
-  if (st.after) st.after(e, cl, T);
 }
 const S0 = 5 / 1440, SF = 8640, speedOf = v => S0 * Math.pow(SF, v / 1000), speedVal = s => Math.round(1000 * Math.log(s / S0) / Math.log(SF));
 function speedLabel() { const s = st.speed, mi = s * 1440; $('vSpeed').textContent = mi < 60 ? `${fmt(mi, mi < 10 ? 1 : 0)} Minuten pro Sekunde` : s < 1 ? `${fmt(s * 24, s * 24 < 10 ? 1 : 0)} Stunden pro Sekunde` : `${fmt(s, s < 10 ? 1 : 0)} Tage pro Sekunde`; }
@@ -725,13 +727,12 @@ fig.addEventListener('pointerup', endDrag); fig.addEventListener('pointercancel'
 
 // ---------- Zeitschiene ----------
 st.anchor = st.t; st.win = 0.125;
-const WINS = [[1 / 48, '±30 Min.'], [0.125, '±3 Std.'], [0.5, '±12 Std.'], [3, '±3 Tage'], [15, '±15 Tage']];
+const WINS = [[0.125, '±3 Std.'], [0.5, '±12 Std.'], [3, '±3 Tage'], [15, '±15 Tage']];
 $('wins').innerHTML = WINS.map((w, i) => `<button data-i="${i}">${w[1]}</button>`).join('');
 const fT = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
 const fDT = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const fD = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
 function paintTrack() {
-  if (!st.trackColor) { $('rTime').style.setProperty('--trk', '#1a2350'); return; }
   const n = 240, w = st.win * 864e5, cols = [];
   for (let i = 0; i < n; i++) {
     const c = classify(ephem(st.anchor - w + (i + 0.5) / n * 2 * w, st.incl));
@@ -775,299 +776,6 @@ function loop(now) {
 }
 setWin(0); setT(st.t);
 requestAnimationFrame(loop);
-
-// =====================================================================
-// Finsternis-Forscher: Stationen mit Arbeitsaufträgen
-// =====================================================================
-const IDEAL = -1, BACKNANG = 0, MALLORCA = 2;
-const KEY = 'finsternis-forscher-v1';
-const F = { step: 0, max: 0, ans: {}, ok: {}, name: '' };
-try { Object.assign(F, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) { } };
-st.cnt = { nm: 0, sofi: 0 }; st.usedEcl = false; st.ctx = null;
-
-const winIdx = w => WINS.findIndex(x => x[0] === w);
-function setPlace(p) { st.place = p; $('sPlace').value = String(p); dirty = true; }
-function setShadow(on) { st.shadow = on; $('cShadow').checked = on; dirty = true; }
-function setExag(on) { st.exag = on; $('cExag').checked = on; dirty = true; }
-function lock(o) {
-  // Nur zeigen, was die Station braucht
-  const J = o.jumps || [];
-  ['bNew', 'bFull', 'bEcl'].forEach(id => { $(id).hidden = !J.includes(id); });
-  $('gJump').hidden = !J.length;
-  $('gView').hidden = !o.view; $('gShadow').hidden = !o.shadow; $('gTilt').hidden = !o.tilt; $('gPlace').hidden = !o.place;
-  $('ctrl').hidden = !(J.length || o.view || o.shadow || o.tilt || o.place);
-  $('skyS').hidden = !(o.sky === 'sun' || o.sky === 'both'); $('skyM').hidden = !(o.sky === 'moon' || o.sky === 'both');
-  $('skies').hidden = !o.sky; $('skies').classList.toggle('one', o.sky === 'sun' || o.sky === 'moon');
-  $('miniBox').hidden = !o.mini;
-  st.trackColor = !!o.track; $('legend').hidden = !o.track; paintTrack();
-}
-const go = (ms, w) => { setPlay(false); setT(ms); setWin(winIdx(w)); };
-const D = (y, mo, d, h = 12, mi = 0) => Date.UTC(y, mo - 1, d, h, mi);
-
-// Prüf-Hilfen (ctx kommt aus der Simulation)
-const isMofi = c => c.cl.kind === 'mofi' && c.cl.type !== 'halbschatten';
-const localCov = c => (c.T && st.place >= 0) ? localSun(c.e, c.T) : null;
-
-const STATIONS = [
-  {
-    title: 'Licht und Schatten',
-    intro: 'Im Raumbild siehst du Sonne, Erde und Mond. Größen und Abstände stimmen nicht – sonst würde nichts auf den Bildschirm passen. Du kannst das Bild mit dem Finger oder der Maus drehen.',
-    setup() { setIncl(0); setExag(true); setShadow(false); setPlace(IDEAL); setView('vTilt'); go(D(2026, 8, 20), 3); },
-    lock: { shadow: true, view: true },
-    tasks: [
-      { k: '1a', type: 'mc', q: 'Eine Hälfte der Erde ist hell, die andere dunkel. Warum?', o: ['Die Erde leuchtet nur auf einer Seite selbst.', 'Die Sonne beleuchtet immer nur die Hälfte, die ihr zugewandt ist.', 'Der Mond verdeckt die andere Hälfte.'], c: 1, fb: 'Genau. Erde und Mond leuchten nicht selbst, sie werden von der Sonne angestrahlt.' },
-      { k: '1b', type: 'do', q: 'Schalte unter dem Raumbild die „Schatten“ ein.', check: () => st.shadow },
-      { k: '1c', type: 'mc', q: 'Hinter Erde und Mond gibt es jetzt einen Schatten. In welche Richtung zeigt er?', o: ['Zur Sonne hin', 'Von der Sonne weg', 'Immer nach oben'], c: 1, fb: 'Richtig: Der Schatten liegt immer auf der Seite, die von der Sonne abgewandt ist.' },
-      { k: '1d', type: 'do', q: 'Starte die Zeit mit „▶ Start“ und beobachte, wie der Mond um die Erde wandert. Halte danach wieder an.', check: c => st.flag1d && !st.play },
-    ]
-  },
-  {
-    title: 'Der Mond im Schatten',
-    intro: 'In diesem Modell liegt die Bahn des Mondes genau in derselben Ebene wie die Bahn der Erde.',
-    setup() { setIncl(0); setExag(true); setShadow(true); setPlace(IDEAL); setView('vTilt'); go(D(2026, 8, 20), 15); },
-    lock: { view: true, sky: 'moon' },
-    tasks: [
-      { k: '2a', type: 'do', q: 'Ziehe an der Zeitleiste, bis der Mond im Schatten der Erde steht. Achte auf das Fenster „Blick zum Mond“.', check: c => isMofi(c) },
-      { k: '2b', type: 'mc', q: 'In welcher Reihenfolge stehen die drei Himmelskörper jetzt?', o: ['Sonne – Mond – Erde', 'Sonne – Erde – Mond', 'Erde – Sonne – Mond'], c: 1, fb: 'Richtig: Die Erde steht zwischen Sonne und Mond, alle drei auf einer Linie.' },
-      { k: '2c', type: 'mc', q: 'Welche Mondphase sieht man von der Erde aus, kurz bevor der Mond in den Schatten kommt?', o: ['Neumond', 'Halbmond', 'Vollmond'], c: 2, fb: 'Genau: Wenn der Mond der Sonne gegenübersteht, ist Vollmond.' },
-      { k: '2d', type: 'info', html: 'Das, was du gerade gefunden hast, heißt <b>Mondfinsternis</b>.' },
-      { k: '2e', type: 'text', q: 'Beschreibe in eigenen Worten, was bei einer Mondfinsternis passiert.', min: 25 },
-    ]
-  },
-  {
-    title: 'Der Blutmond',
-    intro: 'Jetzt schaust du dir eine Mondfinsternis ganz genau und in Zeitlupe an.',
-    setup() { setIncl(0); setExag(true); setShadow(true); setPlace(IDEAL); setView('vTilt'); const t = refine(nextSyzygy(D(2026, 8, 20), 180), 0, 'mofi'); go(t, 0.125); setT(t - 2.5 * 3600e3, false); },
-    lock: { view: true, sky: 'moon' },
-    tasks: [
-      { k: '3b', type: 'do', q: 'Ziehe langsam, bis der Mond ganz im Schatten der Erde steht. Du kannst auch „Schleife“ und „▶ Start“ nutzen.', check: c => c.cl.kind === 'mofi' && c.cl.type === 'total' },
-      { k: '3c', type: 'mc', q: 'Wie sieht der Mond aus, wenn er ganz im Schatten der Erde steht?', o: ['Er verschwindet vollständig.', 'Er leuchtet dunkel kupferrot.', 'Er wird hellblau.'], c: 1, fb: 'Richtig, man nennt ihn dann „Blutmond“.' },
-      { k: '3d', type: 'info', html: '<b>Wusstest du?</b> Die Lufthülle der Erde lenkt etwas rotes Sonnenlicht in den Erdschatten. Deshalb wird der Mond nicht ganz schwarz, sondern rot.' },
-      { k: '3e', type: 'mc', q: 'Im Fenster „Blick zum Mond“ siehst du zwei gestrichelte Kreise. Wie heißt der innere, dunkle Bereich?', o: ['Kernschatten', 'Halbschatten', 'Mondschatten'], c: 0, fb: 'Genau. Im Kernschatten kommt kein direktes Sonnenlicht an, im Halbschatten nur ein Teil.' },
-    ]
-  },
-  {
-    title: 'Der Mond vor der Sonne',
-    intro: 'Auch der Mond wirft einen Schatten. Kann er die Erde treffen?',
-    setup() { setIncl(0); setExag(true); setShadow(true); setPlace(IDEAL); setView('vTilt'); go(D(2026, 9, 1), 15); },
-    lock: { view: true, sky: 'sun' },
-    tasks: [
-      { k: '4a', type: 'do', q: 'Ziehe an der Zeitleiste, bis der Schatten des Mondes auf die Erde fällt. Achte auf das Fenster „Blick zur Sonne“.', check: c => c.cl.kind === 'sofi' },
-      { k: '4b', type: 'mc', q: 'In welcher Reihenfolge stehen die drei Himmelskörper jetzt?', o: ['Sonne – Mond – Erde', 'Sonne – Erde – Mond', 'Mond – Sonne – Erde'], c: 0, fb: 'Richtig: Der Mond steht zwischen Sonne und Erde und verdeckt die Sonne.' },
-      { k: '4c', type: 'mc', q: 'Welche Mondphase ist dabei?', o: ['Neumond', 'Halbmond', 'Vollmond'], c: 0, fb: 'Genau: Der Mond steht auf der Seite der Sonne. Wir sehen seine dunkle Seite – das ist Neumond.' },
-      { k: '4d', type: 'mc', q: 'Schau dir im Raumbild an, wo der Schatten des Mondes die Erde trifft. Wo wird es dunkel?', o: ['Auf der ganzen Tagseite der Erde', 'Nur in einem kleinen Gebiet', 'Auf der Nachtseite der Erde'], c: 1, fb: 'Richtig. Der Kernschatten des Mondes ist auf der Erde nur ein schmaler Streifen.' },
-      { k: '4e', type: 'info', html: 'Das heißt <b>Sonnenfinsternis</b>.' },
-      { k: '4f', type: 'text', q: 'Beschreibe in eigenen Worten, was bei einer Sonnenfinsternis passiert.', min: 25 },
-    ]
-  },
-  {
-    title: 'Total oder nur teilweise?',
-    intro: 'Am 12. August 2026 gab es eine echte Sonnenfinsternis. Jetzt schaust du von zwei Orten aus zu. Die Simulation rechnet dafür mit den echten Bahndaten.',
-    setup() { setIncl(INC); setExag(false); setShadow(true); setPlace(BACKNANG); setView('vTilt'); go(D(2026, 8, 12, 18, 22), 1 / 48); setT(D(2026, 8, 12, 17, 57), false); },
-    lock: { place: true, sky: 'sun' },
-    tasks: [
-      { k: '5a', type: 'do', q: 'Beobachtungsort ist Backnang. Ziehe an der Zeitleiste, bis die Sonne im Fenster „Blick zur Sonne“ am stärksten bedeckt ist.', check: c => st.place === BACKNANG && (localCov(c) || {}).cov > 0.85 },
-      { k: '5b', type: 'num', q: 'Wie viel Prozent der Sonne waren in Backnang höchstens bedeckt? (Die Zahl steht unter dem Fenster.)', unit: '%', check: v => v >= 80 && v <= 95, fb: 'Richtig, knapp 90 %. Ganz dunkel wurde es in Backnang nicht.' },
-      { k: '5c', type: 'do', q: 'Wähle als Ort „Mallorca (Palma)“ und suche den Moment, in dem die Sonne ganz bedeckt ist.', check: c => st.place === MALLORCA && (localCov(c) || {}).cov > 0.985 },
-      { k: '5d', type: 'mc', q: 'Warum war die Finsternis auf Mallorca total, in Backnang aber nicht?', o: ['Auf Mallorca war das Wetter besser.', 'Mallorca lag im Kernschatten des Mondes, Backnang nur im Halbschatten.', 'Backnang ist weiter von der Sonne entfernt.'], c: 1, fb: 'Genau. Nur wer im Kernschatten steht, sieht die Sonne ganz verdeckt.' },
-    ]
-  },
-  {
-    title: 'Ein Rätsel',
-    intro: 'Im Modell liegt die Mondbahn wieder genau in der Ebene der Erdbahn.',
-    setup() { setIncl(0); setExag(true); setShadow(true); setPlace(IDEAL); setView('vTilt'); go(D(2026, 9, 20), 15); st.cnt = { nm: 0, sofi: 0 }; },
-    lock: { jumps: ['bNew'], view: true, track: true },
-    tasks: [
-      { k: '6a', type: 'do', q: 'Klicke sechsmal auf „Neumond →“.', count: true, check: () => st.cnt.nm >= 6, onShow() { st.cnt = { nm: 0, sofi: 0 }; } },
-      { k: '6b', type: 'num', q: 'Bei wie vielen der sechs Neumonde gab es eine Sonnenfinsternis?', check: v => v === 6, fb: 'Richtig: In diesem Modell gibt es bei jedem Neumond eine Sonnenfinsternis.' },
-      { k: '6c', type: 'info', html: 'In Wirklichkeit gibt es auf der ganzen Erde nur <b>zwei bis fünf Sonnenfinsternisse im Jahr</b> – und nicht bei jedem Neumond. Mit unserem Modell stimmt also noch etwas nicht.' },
-      { k: '6d', type: 'text', q: 'Stelle eine Vermutung auf: Was könnte am Modell anders sein als in Wirklichkeit?', min: 15 },
-    ]
-  },
-  {
-    title: 'Die gekippte Mondbahn',
-    intro: 'In Wirklichkeit ist die Mondbahn gegenüber der Erdbahn um etwa 5° gekippt. Im Raumbild wird das 6-fach überhöht gezeigt, damit man es sieht.',
-    setup() { setIncl(0); setExag(true); setShadow(true); setPlace(IDEAL); setView('vTilt'); go(D(2026, 9, 20), 15); st.cnt = { nm: 0, sofi: 0 }; },
-    lock: { jumps: ['bNew'], view: true, tilt: true, track: true },
-    tasks: [
-      { k: '7a', type: 'do', q: 'Schalte die Mondbahn auf „Gekippt“.', check: () => st.incl > 5 },
-      { k: '7b', type: 'do', q: 'Wähle die Ansicht „Seite“. Jetzt siehst du, wie schräg die Mondbahn liegt.', check: () => st.view === 'vSide' },
-      { k: '7c', type: 'do', q: 'Klicke wieder sechsmal auf „Neumond →“.', count: true, check: () => st.cnt.nm >= 6 && st.incl > 5, onShow() { st.cnt = { nm: 0, sofi: 0 }; } },
-      { k: '7d', type: 'num', q: 'Bei wie vielen dieser Neumonde gab es diesmal eine Sonnenfinsternis?', check: v => v === st.cnt.sofi, fb: 'Richtig. Mit der gekippten Bahn gibt es nur noch selten eine Finsternis.' },
-      { k: '7e', type: 'mc', q: 'Wo zieht der Mond bei den meisten Neumonden vorbei?', o: ['Genau vor der Sonne', 'Oberhalb oder unterhalb der Linie von der Sonne zur Erde', 'Hinter der Erde'], c: 1, fb: 'Genau. Dann trifft sein Schatten die Erde nicht.' },
-    ]
-  },
-  {
-    title: 'Wann klappt es doch?',
-    intro: 'Manchmal gibt es trotz gekippter Bahn eine Finsternis. Finde heraus, wann.',
-    setup() { setIncl(INC); setExag(true); setShadow(true); setPlace(IDEAL); setView('vTilt'); go(D(2027, 3, 1), 15); st.usedEcl = false; },
-    lock: { jumps: ['bEcl'], view: true, mini: true, track: true },
-    tasks: [
-      { k: '8a', type: 'do', q: 'Klicke auf „Nächste Finsternis →“.', check: c => st.usedEcl && c.cl.kind !== 'none' },
-      { k: '8b', type: 'mc', q: 'Schau dir die Mondbahn an. Wo steht der Mond, wenn es eine Finsternis gibt?', o: ['Ganz oben über der Erdbahnebene', 'An einem „Knoten“: dort, wo seine Bahn die Erdbahnebene kreuzt', 'Ganz unten unter der Erdbahnebene'], c: 1, fb: 'Richtig. Nur dort liegen Sonne, Erde und Mond genau auf einer Linie.' },
-      { k: '8c', type: 'mc', q: 'Was muss also zusammenkommen, damit es eine Finsternis gibt?', o: ['Es muss nur Vollmond oder Neumond sein.', 'Es muss Vollmond oder Neumond sein UND der Mond muss nahe an einem Knoten stehen.', 'Der Mond muss besonders nah an der Erde sein.'], c: 1, fb: 'Genau. Deshalb gibt es Finsternisse nur ein paar Mal im Jahr.' },
-      { k: '8d', type: 'do', q: 'Klicke noch zwei- oder dreimal auf „Nächste Finsternis →“ und vergleiche die Monate. Schau dabei auch auf die kleine Karte oben rechts.', check: () => st.eclJumps >= 2, onShow() { st.eclJumps = 0; } },
-    ]
-  },
-  {
-    title: 'Erkläre selbst!',
-    intro: 'Jetzt bist du Expertin oder Experte. Erkläre mit eigenen Worten. Die Wörter unten helfen dir. Wenn ein Wort in deiner Erklärung vorkommt, wird es grün.',
-    setup() { setIncl(INC); setExag(true); setShadow(true); setPlace(IDEAL); },
-    lock: { jumps: ['bNew', 'bFull', 'bEcl'], view: true, shadow: true, tilt: true, place: true, sky: 'both', mini: true, track: true },
-    tasks: [
-      { k: '9a', type: 'text', q: 'Wie entsteht eine Mondfinsternis?', min: 40, words: [['Sonne'], ['Erde'], ['Mond'], ['Schatten'], ['Vollmond'], ['Linie', 'zwischen', 'Reihe']] },
-      { k: '9b', type: 'text', q: 'Wie entsteht eine Sonnenfinsternis?', min: 40, words: [['Sonne'], ['Erde'], ['Mond'], ['Schatten'], ['Neumond'], ['Linie', 'zwischen', 'Reihe']] },
-      { k: '9c', type: 'text', q: 'Warum gibt es nicht bei jedem Vollmond eine Mondfinsternis und nicht bei jedem Neumond eine Sonnenfinsternis?', min: 40, words: [['Mondbahn', 'Bahn'], ['gekippt', 'geneigt', 'schräg', 'schief'], ['ober', 'unter', 'vorbei'], ['Knoten', 'kreuz']] },
-    ]
-  },
-];
-
-// Antworten bei jedem Start zufällig anordnen
-const ORDER = {};
-STATIONS.forEach(S => S.tasks.forEach(t => { if (t.type === 'mc') { const a = t.o.map((_, j) => j); for (let i = a.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); [a[i], a[r]] = [a[r], a[i]]; } ORDER[t.k] = a; } }));
-
-// ---------- Anzeige ----------
-const box = $('station');
-function taskDone(t) { return t.type === 'info' || !!F.ok[t.k]; }
-function stationDone(i) { return STATIONS[i].tasks.every(taskDone); }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-
-function dots() {
-  $('dots').innerHTML = STATIONS.map((s, i) => `<button class="dot${i === F.step ? ' cur' : ''}${stationDone(i) ? ' done' : ''}" data-i="${i}" ${i > F.max ? 'disabled' : ''} aria-label="Station ${i + 1}: ${esc(s.title)}">${i + 1}</button>`).join('');
-}
-function renderStation() {
-  const S = STATIONS[F.step];
-  $('sNum').textContent = `Station ${F.step + 1} von ${STATIONS.length}`;
-  $('sHead').textContent = S.title;
-  $('sIntro').textContent = S.intro;
-  dots();
-  box.innerHTML = S.tasks.map((t, i) => {
-    const n = `<span class="num">${i + 1}</span>`;
-    if (t.type === 'info') return `<div class="task info" data-k="${t.k}"><p>${t.html}</p></div>`;
-    if (t.type === 'do') return `<div class="task do" data-k="${t.k}">${n}<div><p>${esc(t.q)}</p>${t.count ? '<p class="cnt"></p>' : ''}<p class="state">Noch nicht geschafft</p></div></div>`;
-    if (t.type === 'mc') return `<div class="task mc" data-k="${t.k}">${n}<div><p>${esc(t.q)}</p><div class="opts">${ORDER[t.k].map(j => `<button class="opt" data-j="${j}">${esc(t.o[j])}</button>`).join('')}</div><p class="fb"></p></div></div>`;
-    if (t.type === 'num') return `<div class="task num" data-k="${t.k}">${n}<div><p>${esc(t.q)}</p><div class="row"><input type="number" inputmode="numeric" id="in-${t.k}" value="${esc(F.ans[t.k] ?? '')}" aria-label="Antwort">${t.unit ? `<span>${t.unit}</span>` : ''}<button class="chk-btn">Prüfen</button></div><p class="fb"></p></div></div>`;
-    if (t.type === 'text') return `<div class="task text" data-k="${t.k}">${n}<div><p>${esc(t.q)}</p>${t.words ? `<p class="words">${t.words.map(w => `<span class="w" data-w="${esc(w.join('|'))}">${esc(w.join(' / '))}</span>`).join('')}</p>` : ''}<textarea id="in-${t.k}" rows="${t.words ? 4 : 3}" placeholder="Schreibe hier …">${esc(F.ans[t.k] ?? '')}</textarea><p class="fb"></p></div></div>`;
-  }).join('');
-  $('bPrev').disabled = F.step === 0;
-  shownOnce = {};
-  refresh();
-  box.scrollTop = 0; $('panel').scrollTop = 0;
-}
-let shownOnce = {};
-function refresh() {
-  const S = STATIONS[F.step]; let open = true;
-  S.tasks.forEach(t => {
-    const el = box.querySelector(`[data-k="${t.k}"]`); if (!el) return;
-    el.hidden = !open;
-    if (open && !shownOnce[t.k]) { shownOnce[t.k] = true; if (t.onShow && !F.ok[t.k]) t.onShow(); }
-    const ok = taskDone(t); el.classList.toggle('ok', ok && t.type !== 'info');
-    if (t.type === 'do') { el.querySelector('.state').textContent = ok ? '✓ Geschafft' : 'Noch nicht geschafft'; if (t.count) el.querySelector('.cnt').textContent = `Neumonde: ${Math.min(st.cnt.nm, 6)} von 6 · davon mit Sonnenfinsternis: ${st.cnt.sofi}`; }
-    if (t.type === 'mc') {
-      const a = F.ans[t.k];
-      el.querySelectorAll('.opt').forEach((b, j) => { b.classList.toggle('right', a === j && j === t.c); b.classList.toggle('wrong', a === j && j !== t.c); });
-      el.querySelector('.fb').textContent = a === undefined ? '' : a === t.c ? t.fb : 'Noch nicht. Schau dir die Simulation noch einmal genau an.';
-    }
-    if (t.type === 'num' && F.ans[t.k] !== undefined && F.ans[t.k] !== '') el.querySelector('.fb').textContent = F.ok[t.k] ? t.fb : 'Noch nicht. Schau noch einmal genau hin.';
-    if (t.type === 'text') {
-      const v = F.ans[t.k] || '', need = t.min || 20;
-      el.querySelector('.fb').textContent = ok ? '✓ Gespeichert' : v.length ? `Schreibe noch etwas mehr (mindestens ${need} Zeichen).` : '';
-      el.querySelectorAll('.w').forEach(w => { const alts = w.dataset.w.split('|'); w.classList.toggle('hit', alts.some(a => v.toLowerCase().includes(a.toLowerCase()))); });
-    }
-    if (!ok) open = false;
-  });
-  const done = stationDone(F.step);
-  $('bNext').disabled = !done;
-  $('bNext').textContent = F.step === STATIONS.length - 1 ? 'Fertig ✓' : 'Weiter ▶';
-  $('doneMsg').hidden = !done;
-  dots();
-}
-function gotoStation(i) {
-  F.step = Math.max(0, Math.min(STATIONS.length - 1, i)); F.max = Math.max(F.max, F.step); save();
-  const S = STATIONS[F.step]; S.setup(); lock(S.lock); renderStation(); dirty = true;
-}
-
-// Eingaben
-box.addEventListener('click', ev => {
-  const el = ev.target.closest('.task'); if (!el) return; const t = STATIONS[F.step].tasks.find(x => x.k === el.dataset.k);
-  const o = ev.target.closest('.opt');
-  if (o && t.type === 'mc') { const j = +o.dataset.j; F.ans[t.k] = j; F.ok[t.k] = j === t.c; save(); refresh(); }
-  if (ev.target.closest('.chk-btn') && t.type === 'num') { const v = $('in-' + t.k).value.trim(); F.ans[t.k] = v; F.ok[t.k] = v !== '' && t.check(Number(v.replace(',', '.'))); save(); refresh(); }
-});
-box.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input[type=number]')) ev.target.closest('.task').querySelector('.chk-btn').click(); });
-box.addEventListener('input', ev => {
-  if (!ev.target.matches('textarea')) return; const el = ev.target.closest('.task'); const t = STATIONS[F.step].tasks.find(x => x.k === el.dataset.k);
-  F.ans[t.k] = ev.target.value; F.ok[t.k] = ev.target.value.trim().length >= (t.min || 20); save(); refresh();
-});
-$('dots').addEventListener('click', ev => { const b = ev.target.closest('.dot'); if (b && !b.disabled) gotoStation(+b.dataset.i); });
-$('bPrev').onclick = () => gotoStation(F.step - 1);
-$('bNext').onclick = () => { if (F.step === STATIONS.length - 1) showSummary(); else gotoStation(F.step + 1); };
-$('sName').value = F.name; $('sName').oninput = ev => { F.name = ev.target.value; save(); };
-
-// Signale aus der Simulation
-$('bPlay').addEventListener('click', () => { if (F.step === 0) st.flag1d = true; });
-$('bEcl').addEventListener('click', () => { st.usedEcl = true; st.eclJumps = (st.eclJumps || 0) + 1; });
-st.onSyzygy = (t, isNew, cl) => { if (isNew && st.cnt.nm < 6) { st.cnt.nm++; if (cl.kind === 'sofi') st.cnt.sofi++; } };
-let lastRefresh = 0;
-function evalChecks() {
-  if (!st.ctx) return;
-  const S = STATIONS[F.step]; let changed = false;
-  for (const t of S.tasks) {
-    if (t.type === 'do' && !F.ok[t.k]) {
-      const el = box.querySelector(`[data-k="${t.k}"]`);
-      if (el && !el.hidden && t.check(st.ctx)) { F.ok[t.k] = true; changed = true; }
-    }
-  }
-  if (changed) save();
-  const now = performance.now(); if (changed || now - lastRefresh > 300) { lastRefresh = now; refresh(); }
-}
-setInterval(evalChecks, 400);
-st.after = (e, cl, T) => {
-  st.ctx = { e, cl, T };
-  evalChecks();
-  // neutrale Bildunterschriften (nichts verraten)
-  const mAlt = T ? altOf(T.m) : 10;
-  $('cMoon').textContent = mAlt < -0.3 ? 'Der Mond steht unter dem Horizont – von hier aus nicht zu sehen.' : '';
-};
-
-// ---------- Forscherheft (Zusammenfassung) ----------
-function summaryText() {
-  const L = [`Mein Forscherheft: Sonnen- und Mondfinsternis`, `Name: ${F.name || '–'}`, ''];
-  STATIONS.forEach((S, i) => {
-    L.push(`Station ${i + 1}: ${S.title}`);
-    S.tasks.forEach(t => {
-      if (t.type === 'text' || t.type === 'num') L.push(`- ${t.q}\n  ${F.ans[t.k] ? F.ans[t.k] + (t.unit ? ' ' + t.unit : '') : '(keine Antwort)'}`);
-      if (t.type === 'mc') L.push(`- ${t.q}\n  ${F.ans[t.k] !== undefined ? t.o[F.ans[t.k]] : '(keine Antwort)'}${F.ok[t.k] ? '' : F.ans[t.k] !== undefined ? ' (noch falsch)' : ''}`);
-    });
-    L.push('');
-  });
-  return L.join('\n');
-}
-function showSummary() {
-  const S9 = STATIONS[STATIONS.length - 1];
-  $('sumName').textContent = F.name ? `von ${F.name}` : '';
-  $('sumBody').innerHTML = S9.tasks.map(t => `<h3>${esc(t.q)}</h3><p>${esc(F.ans[t.k] || '(keine Antwort)').replace(/\n/g, '<br>')}</p>`).join('')
-    + '<h3>Meine Antworten aus den Stationen</h3><ol>' + STATIONS.slice(0, -1).map(S => `<li><b>${esc(S.title)}:</b> ${S.tasks.filter(t => t.type === 'text').map(t => esc(F.ans[t.k] || '–')).join(' ') || 'erledigt'}</li>`).join('') + '</ol>';
-  $('summary').hidden = false; $('summary').scrollIntoView({ behavior: 'smooth' });
-}
-$('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(summaryText()); $('sumMsg').textContent = 'Kopiert! Du kannst den Text jetzt z. B. in eine Notiz oder ein Dokument einfügen.'; } catch (e) { $('sumMsg').textContent = 'Kopieren ist hier nicht möglich.'; } };
-let dl = null;
-try { if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { dl = x; }).catch(() => { }); } catch (e) { }
-$('bSaveTxt').onclick = async () => {
-  const name = `Forscherheft_${(F.name || 'Finsternis').replace(/[^\wäöüÄÖÜß-]+/g, '_')}.txt`;
-  try {
-    if (dl) { await dl.save({ filename: name, data: summaryText() }); $('sumMsg').textContent = 'Gespeichert.'; return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([summaryText()], { type: 'text/plain' })); a.download = name; a.click(); $('sumMsg').textContent = 'Die Datei wird gespeichert.';
-  } catch (e) { $('sumMsg').textContent = 'Speichern hat nicht geklappt – nutze „Text kopieren“.'; }
-};
-$('bPrint').onclick = () => { try { window.print(); } catch (e) { $('sumMsg').textContent = 'Drucken ist hier nicht möglich.'; } };
-$('bCloseSum').onclick = () => { $('summary').hidden = true; };
-$('bReset').onclick = () => { $('confirm').hidden = false; };
-$('bResetNo').onclick = () => { $('confirm').hidden = true; };
-$('bResetYes').onclick = () => { F.step = 0; F.max = 0; F.ans = {}; F.ok = {}; save(); $('confirm').hidden = true; $('summary').hidden = true; gotoStation(0); };
-
-gotoStation(F.step);
 
 }
 </script>
