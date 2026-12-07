@@ -1,7 +1,7 @@
 {
-  "name": "Finsternis-Simulator",
-  "short_name": "Finsternis",
-  "description": "Interaktive Simulation zur Entstehung von Sonnen- und Mondfinsternissen",
+  "name": "Finsternis-Forscher",
+  "short_name": "Forscher",
+  "description": "Schüler erforschen Schritt für Schritt, wie Mond- und Sonnenfinsternisse entstehen",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
@@ -10,8 +10,21 @@
   "background_color": "#0b1026",
   "theme_color": "#0b1026",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

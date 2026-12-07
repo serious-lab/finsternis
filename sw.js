@@ -1,6 +1,6 @@
-// Offline-Unterstützung für den Finsternis-Simulator.
+// Offline-Unterstützung für den Finsternis-Forscher.
 // Nach einer Änderung an der App die Versionsnummer erhöhen, damit Geräte die neue Fassung laden.
-const CACHE = 'finsternis-v7';
+const CACHE = 'forscher-v2';
 const ASSETS = [
   './',
   'index.html',
